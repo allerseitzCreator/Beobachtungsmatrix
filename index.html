@@ -22,14 +22,15 @@ button{font:inherit;cursor:pointer}
 header{background:var(--band);color:#fff;padding:22px 16px 20px}
 header div{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
 h1{font-size:clamp(26px,4vw,40px);line-height:1.05;margin:0;font-weight:700}
-header p{margin:6px 0 0;opacity:.85;font-size:15px}
+.task{margin:10px 0 0;padding-left:1.4em;font-size:16px;line-height:1.45;max-width:70ch}
+.task li{margin-top:3px}
 .tools{display:flex;flex-wrap:wrap;gap:8px}
 .tools button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;font-weight:600}
 .tools button:hover{background:rgba(255,255,255,.14)}
 .tools button.pri{background:#fff;color:#1c5d80;border-color:#fff}
 </style>
 <header><div>
-<section><h1>Beobachtungsmatrix – Rangfolge</h1><p>Mentor:innenausbildung Chemie · Kärtchen aus dem Stapel in die Rangliste ziehen und dort umsortieren</p></section>
+<section><h1>Zentrale Aspekte guten Chemieunterrichts</h1><ol class="task"><li>Lesen Sie sich die 18 Aspekte genau durch.</li><li>Diskutieren Sie in Ihrer Gruppe, was Sie unter den Schlagworten verstehen.</li><li>Verschieben Sie die für Sie fünf wichtigsten Aspekte in die rechte Spalte und bringen diese in eine begründete Reihenfolge.</li></ol></section>
 <div class="tools"><button id="allc">Farbe für alle</button><button id="all">Alle übernehmen</button><button id="undo">Rückgängig</button><button id="reset">Zurücksetzen</button><button id="copy" class="pri">Reihenfolge kopieren</button></div>
 </div></header>
 <style>
