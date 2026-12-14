@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beobachtungsmatrix Rangfolge</title>
+<meta name="claude:search" content="Ein interaktives Board mit 18 Kärtchen der Beobachtungsmatrix für die Mentor:innenausbildung Chemie. Man zieht die Kärtchen einzeln per Drag and Drop aus dem Stapel in eine nummerierte Rangliste und ordnet sie dort um. Blaue und rote Kärtchen wie in der Vorlage, mit Kopieren der Reihenfolge und Zurücksetzen. Ähnlich einem Ranking- oder Priorisierungs-Board.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15191c);--ink:light-dark(#1d2327,#e8ecef);--mut:light-dark(#5f6a72,#9aa6ae);--card:light-dark(#e6e8ea,#262c31);--zone:light-dark(#f3f4f5,#1c2125);--line:light-dark(#d3d7da,#353c42);--blue:light-dark(#1c5d80,#7cc0e4);--red:light-dark(#e2231a,#ff7a70);--band:light-dark(#1c5d80,#0f2f42)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Open Sans",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--band);color:#fff;padding:22px 16px 20px}
+header div{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.05;margin:0;font-weight:700}
+header p{margin:6px 0 0;opacity:.85;font-size:15px}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+.tools button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;font-weight:600}
+.tools button:hover{background:rgba(255,255,255,.14)}
+.tools button.pri{background:#fff;color:#1c5d80;border-color:#fff}
+</style>
+<header><div>
+<section><h1>Beobachtungsmatrix – Rangfolge</h1><p>Mentor:innenausbildung Chemie · Kärtchen aus dem Stapel in die Rangliste ziehen und dort umsortieren</p></section>
+<div class="tools"><button id="all">Alle übernehmen</button><button id="undo">Rückgängig</button><button id="reset">Zurücksetzen</button><button id="copy" class="pri">Reihenfolge kopieren</button></div>
+</div></header>
+<style>
+main{max-width:1240px;margin:auto;padding:20px 16px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:18px;margin:0 0 4px;display:flex;justify-content:space-between;gap:8px}
+h2 span{color:var(--mut);font-weight:400;font-size:15px}
+.zone{background:var(--zone);border:2px dashed var(--line);border-radius:12px;padding:10px;min-height:220px;display:flex;flex-direction:column;gap:8px;transition:border-color .15s}
+.zone.over{border-color:var(--blue)}
+.hint{color:var(--mut);font-size:14px;margin:0 0 10px}
+.empty{color:var(--mut);text-align:center;margin:auto;padding:30px 10px;font-size:15px}
+.c{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:8px;padding:10px 10px 10px 12px;min-height:58px;font-weight:700;line-height:1.3;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;border:1px solid transparent}
+.c:hover{border-color:var(--line)}
+.c.b{color:var(--blue)}.c.r{color:var(--red)}
+.c .t{flex:1}
+.n{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--band);color:#fff;font-size:15px}
+.c.r .n{background:var(--red);color:#fff}
+.mv{display:flex;gap:4px;flex:none}
+.mv button{width:36px;height:36px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;line-height:1;padding:0}
+.mv button:disabled{opacity:.3;cursor:default}
+.ph{border:2px dashed var(--blue);border-radius:8px;background:transparent}
+.drag{position:fixed;z-index:10;pointer-events:none;box-shadow:0 12px 28px rgba(0,0,0,.25);transform:rotate(1.5deg);cursor:grabbing;opacity:.95}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+footer{max-width:1240px;margin:auto;padding:0 16px 30px;color:var(--mut);font-size:13px}
+</style>
+<main>
+<section><h2>Kärtchen-Stapel <span id="pc"></span></h2><p class="hint">Ziehen oder auf ➜ tippen, um ein Kärtchen in die Rangliste zu legen.</p><div class="zone" id="pool"></div></section>
+<section><h2>Meine Reihenfolge <span id="rc"></span></h2><p class="hint">Oben = Platz 1. Ziehen oder mit ▲ ▼ verschieben, ✕ legt zurück.</p><div class="zone" id="rank"></div></section>
+</main>
+<footer>Kärtchen aus „Beobachtungsmatrix“, SAF Heidelberg (Dörmann/Seitz). Die Reihenfolge wird nur in diesem Browser gespeichert.</footer>
+<div id="toast"></div>
+<script>
+{
+const C=[["Klarheit der Unterrichtsziele mit Bezug zum Bildungsplan","b"],["Klassenführung und Lehrerpersönlichkeit","r"],["Versuchsdurchführung (Souveränität, Anschaulichkeit, Auswertung)","r"],["Strukturierung (roter Faden) und Phasierung mit organischen Übergängen","b"],["Korrekte Verwendung der Fachsprache","r"],["Beachtung der Sicherheitsrichtlinien","r"],["Realistische zeitliche Planung","b"],["Fachliche Richtigkeit der vermittelten Inhalte","r"],["Übersichtlich gestaltete Ergebnissicherung","r"],["Problematisierung – Alltagsbezug","b"],["Aktivierende Frage- und Impulstechnik","r"],["Einsatz kognitiv aktivierender Unterrichtsmaterialien","r"],["Didaktisch begründete Versuchsauswahl (LV / SV)","b"],["Konstruktive Unterstützung und Fehlerkultur","r"],["Sinnvolle Verwendung von Modellen","r"],["Berücksichtigung des Wissensstands der Lerngruppe (didaktische Reduktion)","b"],["Erreichen der Unterrichtsziele","r"],["Differenzierungsmaßnahmen und Diagnose","r"]];
+const K="bm-rank-v1",pool=document.getElementById("pool"),rank=document.getElementById("rank"),toast=document.getElementById("toast");
+let S={pool:C.map((_,i)=>i),rank:[]},H=[];
+try{const s=JSON.parse(localStorage.getItem(K));if(s&&s.pool&&s.rank&&s.pool.length+s.rank.length===C.length)S=s}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const snap=()=>{H.push(JSON.stringify(S));if(H.length>50)H.shift()};
+const say=t=>{toast.textContent=t;toast.classList.add("on");clearTimeout(say.t);say.t=setTimeout(()=>toast.classList.remove("on"),1800)};
+const esc=s=>s.replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+function card(id,i,inRank){
+  const [t,k]=C[id];
+  const mv=inRank?`<div class="mv"><button data-a="up" aria-label="Nach oben" ${i?"":"disabled"}>▲</button><button data-a="dn" aria-label="Nach unten" ${i===S.rank.length-1?"disabled":""}>▼</button><button data-a="out" aria-label="Zurück in den Stapel">✕</button></div>`:`<div class="mv"><button data-a="in" aria-label="In die Rangliste">➜</button></div>`;
+  return `<div class="c ${k}" data-id="${id}">${inRank?`<span class="n">${i+1}</span>`:""}<span class="t">${esc(t)}</span>${mv}</div>`;
+}
+function render(){
+  pool.innerHTML=S.pool.length?S.pool.map((id,i)=>card(id,i,false)).join(""):`<p class="empty">Alle Kärtchen liegen in der Rangliste.</p>`;
+  rank.innerHTML=S.rank.length?S.rank.map((id,i)=>card(id,i,true)).join(""):`<p class="empty">Kärtchen hierher ziehen</p>`;
+  document.getElementById("pc").textContent=S.pool.length+" übrig";
+  document.getElementById("rc").textContent=S.rank.length+" von "+C.length;
+  save();
+}
+const list=z=>z===rank?S.rank:S.pool;
+function act(a,id){
+  snap();const i=S.rank.indexOf(id);
+  if(a==="in"){S.pool=S.pool.filter(x=>x!==id);S.rank.push(id)}
+  if(a==="out"){S.rank.splice(i,1);S.pool.push(id);S.pool.sort((x,y)=>x-y)}
+  if(a==="up"&&i>0)[S.rank[i-1],S.rank[i]]=[S.rank[i],S.rank[i-1]];
+  if(a==="dn"&&i<S.rank.length-1)[S.rank[i+1],S.rank[i]]=[S.rank[i],S.rank[i+1]];
+  render();
+}
+document.addEventListener("click",e=>{const b=e.target.closest(".mv button");if(b)act(b.dataset.a,+b.closest(".c").dataset.id)});
+// Drag & Drop mit Pointer-Events (Maus und Touch)
+let d=null;
+document.addEventListener("pointerdown",e=>{
+  const c=e.target.closest(".c");if(!c||e.target.closest("button")||e.button>0)return;
+  const r=c.getBoundingClientRect();
+  d={id:+c.dataset.id,el:c,sx:e.clientX,sy:e.clientY,ox:e.clientX-r.left,oy:e.clientY-r.top,w:r.width,h:r.height,on:false,pid:e.pointerId};
+});
+document.addEventListener("pointermove",e=>{
+  if(!d||e.pointerId!==d.pid)return;
+  if(!d.on){
+    if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)<5)return;
+    d.on=true;d.ph=document.createElement("div");d.ph.className="ph";d.ph.style.height=d.h+"px";
+    d.el.after(d.ph);d.el.classList.add("drag");d.el.style.width=d.w+"px";document.body.append(d.el);
+  }
+  e.preventDefault();
+  d.el.style.left=e.clientX-d.ox+"px";d.el.style.top=e.clientY-d.oy+"px";
+  const z=[pool,rank].find(z=>{const r=z.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top-20&&e.clientY<=r.bottom+20});
+  [pool,rank].forEach(x=>x.classList.toggle("over",x===z));
+  if(!z)return;
+  z.querySelector(".empty")?.remove();
+  const after=[...z.querySelectorAll(".c:not(.drag)")].find(c=>{const r=c.getBoundingClientRect();return e.clientY<r.top+r.height/2});
+  after?z.insertBefore(d.ph,after):z.append(d.ph);
+  const y=e.clientY;if(y<60)scrollBy(0,-12);else if(y>innerHeight-60)scrollBy(0,12);
+},{passive:false});
+function end(){
+  if(!d)return;const g=d;d=null;[pool,rank].forEach(x=>x.classList.remove("over"));
+  if(!g.on)return;
+  const z=g.ph.parentElement;
+  if(z===pool||z===rank){
+    snap();
+    const idx=[...z.children].filter(c=>c.classList.contains("c")||c===g.ph).indexOf(g.ph);
+    S.pool=S.pool.filter(x=>x!==g.id);S.rank=S.rank.filter(x=>x!==g.id);
+    list(z).splice(idx,0,g.id);
+  }
+  g.el.remove();g.ph.remove();render();
+}
+document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end);
+document.getElementById("undo").onclick=()=>{if(!H.length)return say("Nichts zum Rückgängigmachen");S=JSON.parse(H.pop());render()};
+document.getElementById("reset").onclick=()=>{snap();S={pool:C.map((_,i)=>i),rank:[]};render();say("Zurückgesetzt – Rückgängig möglich")};
+document.getElementById("all").onclick=()=>{if(!S.pool.length)return;snap();S.rank.push(...S.pool);S.pool=[];render()};
+document.getElementById("copy").onclick=async()=>{
+  if(!S.rank.length)return say("Die Rangliste ist noch leer");
+  const txt=S.rank.map((id,i)=>`${i+1}. ${C[id][0]}`).join("\n");
+  try{await navigator.clipboard.writeText(txt);say("Reihenfolge kopiert")}catch(e){say("Kopieren nicht möglich")}
+};
+render();
+}
+</script>
+</body>
+</html>
