@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Beobachtungsmatrix Rangfolge</title>
-<meta name="claude:search" content="Ein interaktives Board mit 18 Kärtchen der Beobachtungsmatrix für die Mentor:innenausbildung Chemie. Man zieht die Kärtchen einzeln per Drag and Drop aus dem Stapel in eine nummerierte Rangliste und ordnet sie dort um. Blaue und rote Kärtchen wie in der Vorlage, mit Kopieren der Reihenfolge und Zurücksetzen. Ähnlich einem Ranking- oder Priorisierungs-Board.">
+<meta name="claude:search" content="Ein interaktives Board mit 18 Kärtchen der Beobachtungsmatrix für die Mentor:innenausbildung Chemie. Man zieht die Kärtchen einzeln per Drag and Drop aus dem Stapel in eine nummerierte Rangliste und ordnet sie dort um. Die Kärtchen sind blau beschriftet, ihre Farbe lässt sich einzeln oder für alle ändern, mit Kopieren der Reihenfolge und Zurücksetzen. Ähnlich einem Ranking- oder Priorisierungs-Board.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#15191c);--ink:light-dark(#1d2327,#e8ecef);--mut:light-dark(#5f6a72,#9aa6ae);--card:light-dark(#e6e8ea,#262c31);--zone:light-dark(#f3f4f5,#1c2125);--line:light-dark(#d3d7da,#353c42);--blue:light-dark(#1c5d80,#7cc0e4);--red:light-dark(#e2231a,#ff7a70);--band:light-dark(#1c5d80,#0f2f42)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15191c);--ink:light-dark(#1d2327,#e8ecef);--mut:light-dark(#5f6a72,#9aa6ae);--card:light-dark(#e6e8ea,#262c31);--zone:light-dark(#f3f4f5,#1c2125);--line:light-dark(#d3d7da,#353c42);--blue:light-dark(#1c5d80,#7cc0e4);--red:light-dark(#e2231a,#ff7a70);--green:light-dark(#1f7a3a,#6fd08c);--orange:light-dark(#b85600,#ffa64d);--purple:light-dark(#6b3fa0,#c3a2f0);--black:light-dark(#1d2327,#e8ecef);--band:light-dark(#1c5d80,#0f2f42)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Open Sans",system-ui,sans-serif;overflow-x:clip}
@@ -30,7 +30,7 @@ header p{margin:6px 0 0;opacity:.85;font-size:15px}
 </style>
 <header><div>
 <section><h1>Beobachtungsmatrix – Rangfolge</h1><p>Mentor:innenausbildung Chemie · Kärtchen aus dem Stapel in die Rangliste ziehen und dort umsortieren</p></section>
-<div class="tools"><button id="all">Alle übernehmen</button><button id="undo">Rückgängig</button><button id="reset">Zurücksetzen</button><button id="copy" class="pri">Reihenfolge kopieren</button></div>
+<div class="tools"><button id="allc">Farbe für alle</button><button id="all">Alle übernehmen</button><button id="undo">Rückgängig</button><button id="reset">Zurücksetzen</button><button id="copy" class="pri">Reihenfolge kopieren</button></div>
 </div></header>
 <style>
 main{max-width:1240px;margin:auto;padding:20px 16px 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
@@ -43,10 +43,19 @@ h2 span{color:var(--mut);font-weight:400;font-size:15px}
 .empty{color:var(--mut);text-align:center;margin:auto;padding:30px 10px;font-size:15px}
 .c{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:8px;padding:10px 10px 10px 12px;min-height:58px;font-weight:700;line-height:1.3;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;border:1px solid transparent}
 .c:hover{border-color:var(--line)}
-.c.b{color:var(--blue)}.c.r{color:var(--red)}
+.c{color:var(--k,var(--blue))}
 .c .t{flex:1}
-.n{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--band);color:#fff;font-size:15px}
-.c.r .n{background:var(--red);color:#fff}
+.n{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:currentColor;font-size:15px}
+.n b{color:var(--card)}
+.mv button.sw{display:grid;place-items:center}
+.mv button.sw i{width:18px;height:18px;border-radius:50%;background:var(--k,var(--blue))}
+#pal{position:fixed;z-index:20;display:none;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:10px;width:max-content;max-width:calc(100vw - 16px)}
+#pal.on{display:block}
+#pal p{margin:0 0 8px;font-size:14px;color:var(--mut)}
+#pal div{display:flex;flex-wrap:wrap;gap:6px}
+#pal button{width:44px;height:44px;border-radius:50%;border:3px solid var(--bg);outline:1px solid var(--line);background:var(--k);padding:0}
+#pal button[aria-pressed=true]{outline:3px solid var(--ink)}
+#pal input{width:44px;height:44px;border:0;padding:0;background:none;cursor:pointer}
 .mv{display:flex;gap:4px;flex:none}
 .mv button{width:36px;height:36px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px;line-height:1;padding:0}
 .mv button:disabled{opacity:.3;cursor:default}
@@ -57,25 +66,29 @@ h2 span{color:var(--mut);font-weight:400;font-size:15px}
 footer{max-width:1240px;margin:auto;padding:0 16px 30px;color:var(--mut);font-size:13px}
 </style>
 <main>
-<section><h2>Kärtchen-Stapel <span id="pc"></span></h2><p class="hint">Ziehen oder auf ➜ tippen, um ein Kärtchen in die Rangliste zu legen.</p><div class="zone" id="pool"></div></section>
+<section><h2>Kärtchen-Stapel <span id="pc"></span></h2><p class="hint">Ziehen oder auf ➜ tippen, um ein Kärtchen in die Rangliste zu legen. Der Farbpunkt ändert die Farbe.</p><div class="zone" id="pool"></div></section>
 <section><h2>Meine Reihenfolge <span id="rc"></span></h2><p class="hint">Oben = Platz 1. Ziehen oder mit ▲ ▼ verschieben, ✕ legt zurück.</p><div class="zone" id="rank"></div></section>
 </main>
 <footer>Kärtchen aus „Beobachtungsmatrix“, SAF Heidelberg (Dörmann/Seitz). Die Reihenfolge wird nur in diesem Browser gespeichert.</footer>
 <div id="toast"></div>
+<div id="pal" role="dialog" aria-label="Farbe wählen"><p id="palt">Farbe wählen</p><div id="sws"></div></div>
 <script>
 {
 const C=[["Klarheit der Unterrichtsziele mit Bezug zum Bildungsplan","b"],["Klassenführung und Lehrerpersönlichkeit","r"],["Versuchsdurchführung (Souveränität, Anschaulichkeit, Auswertung)","r"],["Strukturierung (roter Faden) und Phasierung mit organischen Übergängen","b"],["Korrekte Verwendung der Fachsprache","r"],["Beachtung der Sicherheitsrichtlinien","r"],["Realistische zeitliche Planung","b"],["Fachliche Richtigkeit der vermittelten Inhalte","r"],["Übersichtlich gestaltete Ergebnissicherung","r"],["Problematisierung – Alltagsbezug","b"],["Aktivierende Frage- und Impulstechnik","r"],["Einsatz kognitiv aktivierender Unterrichtsmaterialien","r"],["Didaktisch begründete Versuchsauswahl (LV / SV)","b"],["Konstruktive Unterstützung und Fehlerkultur","r"],["Sinnvolle Verwendung von Modellen","r"],["Berücksichtigung des Wissensstands der Lerngruppe (didaktische Reduktion)","b"],["Erreichen der Unterrichtsziele","r"],["Differenzierungsmaßnahmen und Diagnose","r"]];
 const K="bm-rank-v1",pool=document.getElementById("pool"),rank=document.getElementById("rank"),toast=document.getElementById("toast");
 let S={pool:C.map((_,i)=>i),rank:[]},H=[];
 try{const s=JSON.parse(localStorage.getItem(K));if(s&&s.pool&&s.rank&&s.pool.length+s.rank.length===C.length)S=s}catch(e){}
+S.col=S.col&&typeof S.col==="object"?S.col:{};
+const P=[["blue","Blau"],["red","Rot"],["green","Grün"],["orange","Orange"],["purple","Lila"],["black","Schwarz"]];
+const cv=v=>P.some(p=>p[0]===v)?`var(--${v})`:/^#[0-9a-f]{6}$/i.test(v||"")?v:"var(--blue)";
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const snap=()=>{H.push(JSON.stringify(S));if(H.length>50)H.shift()};
 const say=t=>{toast.textContent=t;toast.classList.add("on");clearTimeout(say.t);say.t=setTimeout(()=>toast.classList.remove("on"),1800)};
 const esc=s=>s.replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 function card(id,i,inRank){
-  const [t,k]=C[id];
-  const mv=inRank?`<div class="mv"><button data-a="up" aria-label="Nach oben" ${i?"":"disabled"}>▲</button><button data-a="dn" aria-label="Nach unten" ${i===S.rank.length-1?"disabled":""}>▼</button><button data-a="out" aria-label="Zurück in den Stapel">✕</button></div>`:`<div class="mv"><button data-a="in" aria-label="In die Rangliste">➜</button></div>`;
-  return `<div class="c ${k}" data-id="${id}">${inRank?`<span class="n">${i+1}</span>`:""}<span class="t">${esc(t)}</span>${mv}</div>`;
+  const t=C[id][0],sw=`<button class="sw" data-a="col" aria-label="Farbe ändern"><i></i></button>`;
+  const mv=inRank?`<div class="mv">${sw}<button data-a="up" aria-label="Nach oben" ${i?"":"disabled"}>▲</button><button data-a="dn" aria-label="Nach unten" ${i===S.rank.length-1?"disabled":""}>▼</button><button data-a="out" aria-label="Zurück in den Stapel">✕</button></div>`:`<div class="mv">${sw}<button data-a="in" aria-label="In die Rangliste">➜</button></div>`;
+  return `<div class="c" data-id="${id}" style="--k:${cv(S.col[id])}">${inRank?`<span class="n"><b>${i+1}</b></span>`:""}<span class="t">${esc(t)}</span>${mv}</div>`;
 }
 function render(){
   pool.innerHTML=S.pool.length?S.pool.map((id,i)=>card(id,i,false)).join(""):`<p class="empty">Alle Kärtchen liegen in der Rangliste.</p>`;
@@ -93,7 +106,34 @@ function act(a,id){
   if(a==="dn"&&i<S.rank.length-1)[S.rank[i+1],S.rank[i]]=[S.rank[i],S.rank[i+1]];
   render();
 }
-document.addEventListener("click",e=>{const b=e.target.closest(".mv button");if(b)act(b.dataset.a,+b.closest(".c").dataset.id)});
+// Farbauswahl
+const pal=document.getElementById("pal"),sws=document.getElementById("sws");
+let tgt=null;
+function openPal(t,anchor){
+  tgt=t;const cur=t==="all"?null:(S.col[t]||"blue");
+  document.getElementById("palt").textContent=t==="all"?"Farbe für alle Kärtchen":"Farbe für dieses Kärtchen";
+  const hex=/^#/.test(cur||"")?cur:"#1c5d80";
+  sws.innerHTML=P.map(([k,n])=>`<button data-c="${k}" style="--k:var(--${k})" aria-label="${n}" title="${n}" aria-pressed="${cur===k}"></button>`).join("")+`<input type="color" id="own" value="${hex}" aria-label="Eigene Farbe" title="Eigene Farbe">`;
+  pal.classList.add("on");
+  const r=anchor.getBoundingClientRect(),w=pal.offsetWidth,h=pal.offsetHeight;
+  pal.style.left=Math.max(8,Math.min(r.right-w,innerWidth-w-8))+"px";
+  pal.style.top=(r.bottom+h+8<innerHeight?r.bottom+6:Math.max(8,r.top-h-6))+"px";
+  sws.querySelector("button")?.focus();
+}
+const closePal=()=>{pal.classList.remove("on");tgt=null};
+function setCol(v){
+  if(tgt===null)return;snap();
+  if(tgt==="all")C.forEach((_,i)=>S.col[i]=v);else S.col[tgt]=v;
+  render();
+}
+sws.addEventListener("click",e=>{const b=e.target.closest("button");if(b){setCol(b.dataset.c);closePal()}});
+sws.addEventListener("change",e=>{if(e.target.id==="own"){setCol(e.target.value);closePal()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closePal()});
+document.addEventListener("pointerdown",e=>{if(pal.classList.contains("on")&&!pal.contains(e.target)&&!e.target.closest('[data-a="col"],#allc'))closePal()});
+document.getElementById("allc").onclick=e=>{pal.classList.contains("on")&&tgt==="all"?closePal():openPal("all",e.currentTarget)};
+document.addEventListener("click",e=>{const b=e.target.closest(".mv button");if(!b)return;const id=+b.closest(".c").dataset.id;
+  if(b.dataset.a==="col")return pal.classList.contains("on")&&tgt===id?closePal():openPal(id,b);
+  act(b.dataset.a,id)});
 // Drag & Drop mit Pointer-Events (Maus und Touch)
 let d=null;
 document.addEventListener("pointerdown",e=>{
@@ -132,7 +172,7 @@ function end(){
 }
 document.addEventListener("pointerup",end);document.addEventListener("pointercancel",end);
 document.getElementById("undo").onclick=()=>{if(!H.length)return say("Nichts zum Rückgängigmachen");S=JSON.parse(H.pop());render()};
-document.getElementById("reset").onclick=()=>{snap();S={pool:C.map((_,i)=>i),rank:[]};render();say("Zurückgesetzt – Rückgängig möglich")};
+document.getElementById("reset").onclick=()=>{snap();S={pool:C.map((_,i)=>i),rank:[],col:S.col};render();say("Reihenfolge zurückgesetzt – Rückgängig möglich")};
 document.getElementById("all").onclick=()=>{if(!S.pool.length)return;snap();S.rank.push(...S.pool);S.pool=[];render()};
 document.getElementById("copy").onclick=async()=>{
   if(!S.rank.length)return say("Die Rangliste ist noch leer");
