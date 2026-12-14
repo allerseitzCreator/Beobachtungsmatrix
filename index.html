@@ -20,7 +20,11 @@ button{font:inherit;cursor:pointer}
 <body>
 <style>
 header{background:var(--band);color:#fff;padding:22px 16px 20px}
-header div{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.hd{max-width:1240px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 28px;align-items:start}
+.logo{grid-column:2;grid-row:1;width:clamp(180px,24vw,280px);height:auto;display:block}
+.hd section{grid-column:1;grid-row:1}
+.hd .tools{grid-column:1/-1}
+@media(max-width:640px){.hd{grid-template-columns:minmax(0,1fr)}.logo{grid-column:1;width:200px;justify-self:end}.hd section{grid-row:2}}
 h1{font-size:clamp(26px,4vw,40px);line-height:1.05;margin:0;font-weight:700}
 .task{margin:10px 0 0;padding-left:1.4em;font-size:16px;line-height:1.45;max-width:70ch}
 .task li{margin-top:3px}
@@ -29,7 +33,8 @@ h1{font-size:clamp(26px,4vw,40px);line-height:1.05;margin:0;font-weight:700}
 .tools button:hover{background:rgba(255,255,255,.14)}
 .tools button.pri{background:#fff;color:#1c5d80;border-color:#fff}
 </style>
-<header><div>
+<header><div class="hd">
+<img class="logo" src="logo.png" alt="Seminar für Ausbildung und Fortbildung der Lehrkräfte Heidelberg" width="760" height="294">
 <section><h1>Zentrale Aspekte guten Chemieunterrichts</h1><ol class="task"><li>Lesen Sie sich die 18 Aspekte genau durch.</li><li>Diskutieren Sie in Ihrer Gruppe, was Sie unter den Schlagworten verstehen.</li><li>Verschieben Sie die für Sie fünf wichtigsten Aspekte in die rechte Spalte und bringen diese in eine begründete Reihenfolge.</li></ol></section>
 <div class="tools"><button id="allc">Farbe für alle</button><button id="all">Alle übernehmen</button><button id="undo">Rückgängig</button><button id="reset">Zurücksetzen</button><button id="copy" class="pri">Reihenfolge kopieren</button></div>
 </div></header>
